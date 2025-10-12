@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoAlert AI - India AQI</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h1> EcoAlert AI - Live Air Quality (India)</h1>
+    <button id="refresh">🔄 Refresh Data</button>
+    <div class="legend">
+        <span><div class="legend-box" style="background-color: rgba(0,255,128,0.6);"></div> Good (AQI < 3)</span>
+        <span><div class="legend-box" style="background-color: rgba(0,102,255,0.6);"></div> Moderate (AQI = 3)</span>
+        <span><div class="legend-box" style="background-color: rgba(255,0,0,0.6);"></div> Poor (AQI > 3)</span>
+    </div>
+    
+
+    <table id="aqi-table">
+        <thead>
+            <tr>
+                <th>State</th>
+                <th>AQI</th>
+                <th>Status</th>
+                <th>PM2.5</th>
+                <th>PM10</th>
+                <th>CO</th>
+            </tr>
+        </thead>
+        <tbody id="aqi-body">
+            <tr><td colspan="6">Loading...</td></tr>
+        </tbody>
+    </table>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
