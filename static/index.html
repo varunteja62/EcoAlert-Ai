@@ -1,37 +1,198 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EcoAlert AI - India AQI</title>
-    <link rel="stylesheet" href="/static/style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <title>EcoAlert AI — India Air Quality Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
 </head>
+
 <body>
-    <h1> EcoAlert AI - Live Air Quality (India)</h1>
-    <button id="refresh">🔄 Refresh Data</button>
-    <div class="legend">
-        <span><div class="legend-box" style="background-color: rgba(0,255,128,0.6);"></div> Good (AQI < 3)</span>
-        <span><div class="legend-box" style="background-color: rgba(0,102,255,0.6);"></div> Moderate (AQI = 3)</span>
-        <span><div class="legend-box" style="background-color: rgba(255,0,0,0.6);"></div> Poor (AQI > 3)</span>
-    </div>
-    
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#">
+        <span class="brand-mark">EA</span>
+        <span><b>EcoAlert <em>AI</em></b><small>INDIA AIR QUALITY INTELLIGENCE</small></span>
+      </a>
+      <div class="top-actions">
+        <span class="live-status"><i></i><span id="connection-status">CONNECTING</span></span>
+        <span class="updated" id="last-updated">Updated —</span>
+        <button class="button button-primary" id="refresh-btn"><span class="refresh-icon">↻</span> Refresh data</button>
+      </div>
+    </header>
 
-    <table id="aqi-table">
-        <thead>
-            <tr>
-                <th>State</th>
-                <th>AQI</th>
-                <th>Status</th>
+    <main>
+      <section class="hero">
+        <div class="eyebrow"><span></span> NATIONAL AIR QUALITY OVERVIEW</div>
+        <h1>India, <span>in focus.</span></h1>
+        <p>Explore air-quality conditions across Indian states and union territories.</p>
+        <div class="hero-meta"><span>◉ State-level monitoring</span><span>OpenWeather air pollution data</span></div>
+      </section>
+
+      <section class="metric-grid" aria-label="National air quality overview">
+        <article class="metric-card featured">
+          <div class="metric-top"><span>Average national AQI</span><span class="metric-symbol">◉</span></div>
+          <div class="metric-value" id="avg-naqi">—</div>
+          <div class="metric-foot"><span id="avg-category" class="status-pill">Waiting for data</span><span>Estimated
+              Indian NAQI</span></div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span>Regions reporting</span><span class="metric-symbol">⌖</span></div>
+          <div class="metric-value" id="reporting-count">—<small> / —</small></div>
+          <div class="metric-foot">States and union territories</div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span>High-alert regions</span><span class="metric-symbol alert-symbol">!</span></div>
+          <div class="metric-value" id="alert-count">—</div>
+          <div class="metric-foot">Very poor or severe air quality</div>
+        </article>
+        <article class="metric-card">
+          <div class="metric-top"><span>Average PM2.5</span><span class="metric-symbol">⌁</span></div>
+          <div class="metric-value" id="avg-pm25">—<small> µg/m³</small></div>
+          <div class="metric-foot">Fine particulate matter</div>
+        </article>
+      </section>
+
+      <section class="section-heading">
+        <div>
+          <div class="eyebrow">INTERACTIVE MAP</div>
+          <h2>Air quality across India</h2>
+          <p>Select a state or UT to inspect its air quality.</p>
+        </div>
+        <label class="select-wrap">Map metric
+          <select id="metric-select">
+            <option value="naqi">India NAQI</option>
+            <option value="aqi">OpenWeather AQI</option>
+            <option value="pm25">PM2.5</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="map-layout">
+        <article class="panel map-panel">
+          <div class="panel-heading">
+            <div><span class="panel-kicker">INDIA · STATE VIEW</span>
+              <h3>Live regional map</h3>
+            </div><button class="button button-quiet" id="reset-map">Reset view</button>
+          </div>
+          <div id="map-message" class="map-message">Loading India's state boundaries…</div>
+          <div id="india-map" class="india-map" aria-label="Interactive map of India"></div>
+          <div class="legend" id="map-legend">
+            <span><i class="good"></i> Good</span><span><i class="satisfactory"></i> Satisfactory</span><span><i
+                class="moderate"></i> Moderate</span><span><i class="poor"></i> Poor</span><span><i
+                class="verypoor"></i> Very poor</span><span><i class="severe"></i> Severe</span>
+          </div>
+          <p class="map-note">Map colours reflect the selected metric. Select a state to view details.</p>
+        </article>
+
+        <article class="panel insight-panel">
+          <div class="panel-heading">
+            <div><span class="panel-kicker">STATE INSIGHT</span>
+              <h3 id="detail-name">Select a region</h3>
+            </div><span class="country-tag">INDIA</span>
+          </div>
+          <div class="detail-empty" id="detail-empty">Choose a state on the map or table to see its air-quality
+            readings.</div>
+          <div id="state-details" hidden>
+            <div class="detail-score">
+              <div><span>Estimated NAQI</span><strong id="detail-naqi">—</strong></div><span class="status-pill"
+                id="detail-category">—</span>
+            </div>
+            <div class="detail-pair">
+              <div><span>OpenWeather AQI</span><strong id="detail-aqi">—</strong></div>
+              <div><span>Dominant pollutant</span><strong id="detail-dominant">—</strong></div>
+            </div>
+            <div class="pollutant-title">Pollutant levels <small>µg/m³ · CO in mg/m³</small></div>
+            <div class="pollutant-grid" id="pollutant-grid"></div>
+            <div class="advisory"><span>HEALTH GUIDANCE</span>
+              <p id="detail-advisory">—</p>
+            </div>
+            <div class="observation" id="detail-observation">Observation —</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="panel">
+          <div class="panel-heading">
+            <div><span class="panel-kicker">NATIONAL SNAPSHOT</span>
+              <h3>Air quality extremes</h3>
+            </div>
+          </div>
+          <div class="extreme-row">
+            <div class="extreme-icon clean">↓</div>
+            <div><span>Cleanest region</span><strong id="cleanest-name">—</strong><small id="cleanest-value">—</small>
+            </div>
+          </div>
+          <div class="extreme-row">
+            <div class="extreme-icon dirty">↑</div>
+            <div><span>Most polluted region</span><strong id="polluted-name">—</strong><small
+                id="polluted-value">—</small></div>
+          </div>
+        </article>
+        <article class="panel category-panel">
+          <div class="panel-heading">
+            <div><span class="panel-kicker">CATEGORY DISTRIBUTION</span>
+              <h3>Regional air quality</h3>
+            </div>
+          </div>
+          <div id="category-summary" class="category-summary"><span class="muted">Waiting for air-quality data…</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel table-panel">
+        <div class="panel-heading table-heading">
+          <div><span class="panel-kicker">REGIONAL BREAKDOWN</span>
+            <h3>State &amp; UT air quality</h3>
+            <p>Compare current readings and select a row for details.</p>
+          </div>
+          <div class="table-controls"><input id="search-input" type="search" placeholder="Search a state…"><select
+              id="category-filter">
+              <option value="all">All categories</option>
+              <option>Good</option>
+              <option>Satisfactory</option>
+              <option>Moderate</option>
+              <option>Poor</option>
+              <option>Very Poor</option>
+              <option>Severe</option>
+            </select></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Region</th>
+                <th>Category</th>
+                <th>NAQI</th>
+                <th>OWM AQI</th>
                 <th>PM2.5</th>
-                <th>PM10</th>
-                <th>CO</th>
-            </tr>
-        </thead>
-        <tbody id="aqi-body">
-            <tr><td colspan="6">Loading...</td></tr>
-        </tbody>
-    </table>
-
-    <script src="/static/script.js"></script>
+                <th>Dominant pollutant</th>
+              </tr>
+            </thead>
+            <tbody id="regions-table-body">
+              <tr>
+                <td colspan="6" class="table-empty">Waiting for air-quality data…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="table-footer"><span id="table-count">0 regions</span><span>Values are estimates based on the
+            connected data source.</span></div>
+      </section>
+      <div id="error-message" class="error-banner" hidden></div>
+    </main>
+    <footer><span class="footer-brand">EcoAlert AI</span><span>India Air Quality Monitor</span><span>Data source:
+        OpenWeather air pollution API</span></footer>
+  </div>
+  <script src="/static/script.js" defer></script>
 </body>
+
 </html>

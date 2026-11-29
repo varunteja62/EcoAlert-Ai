@@ -8,3 +8,6 @@ __pycache__/
 .env
 .env.*
 .DS_Store
+h/
+__pycache__/
+*.py[cod]
