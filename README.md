@@ -140,20 +140,8 @@ Displays fine particulate matter concentration, an important indicator of air po
 
 ## Screenshots
 
-Add your dashboard screenshots here after capturing them.
+ <img width="1591" height="850" alt="Screenshot 2026-11-29 121204" src="https://github.com/user-attachments/assets/e873b896-d13b-45a4-9401-4ee4b28df6cd" />
 
-Suggested screenshots:
-
-- Main dashboard and national statistics
-- Interactive India AQI map
-- State-level air quality details
-- Pollutant monitoring section
-
-Example:
-
-```markdown
-![EcoAlert AI Dashboard](screenshots/dashboard.png)
-```
 
 ## Future Enhancements
 
